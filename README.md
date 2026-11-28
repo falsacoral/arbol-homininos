@@ -2,7 +2,7 @@
 
 Página interactiva con 21 especies de homininos de los últimos 7 millones de años: árbol con zoom, línea de tiempo con las estaturas a escala, huesos conocidos, tamaños de muestra, taxonomía (autor, ejemplar tipo y descripción original) y mapas de las localidades donde se hallaron los fósiles.
 
-**Ver en línea:** https://USUARIO.github.io/arbol-homininos/
+**Ver en línea:** https://falsacoral.github.io/arbol-homininos/
 
 ## Créditos
 
