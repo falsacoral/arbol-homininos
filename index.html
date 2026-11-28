@@ -29,6 +29,9 @@ button{font:inherit;color:inherit}
 .seg{display:flex;border:1px solid var(--rule);border-radius:999px;padding:3px;gap:2px;background:var(--soft)}
 .seg button{border:0;background:none;border-radius:999px;padding:0 14px;height:36px;cursor:pointer;font-weight:500;white-space:nowrap}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.thm{width:44px;height:44px;flex:none;border:1px solid var(--rule);border-radius:999px;background:var(--soft);cursor:pointer;display:grid;place-items:center;color:var(--ink);padding:0}
+.thm:hover{border-color:var(--muted)}.thm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.thm .i-moon{fill:currentColor;stroke:none}
+.thm .i-moon{display:none}:root.is-dark .thm .i-sun{display:none}:root.is-dark .thm .i-moon{display:block}
 .seg .flag{width:54px;padding:0;display:grid;place-items:center;opacity:.55;transition:opacity .2s}
 .seg .flag span{background:rgb(255 255 255/.9);color:#111;border-radius:6px;padding:0 6px;font-size:12.5px;font-weight:700;line-height:20px}
 .seg .flag[aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px var(--ink)}
@@ -129,7 +132,7 @@ a{color:var(--homo)}
 <body>
 <header class="top">
   <div class="ttl"><h1 id="t-title">Árbol de los homininos</h1><p id="t-sub">21 especies de los últimos 7 millones de años, con los huesos conocidos y la estatura a escala</p></div>
-    <div class="seg" role="group" aria-label="language"><button id="b-es" class="flag" aria-pressed="true" title="Español"><span>ES</span></button><button id="b-en" class="flag" aria-pressed="false" title="English"><span>EN</span></button></div>
+    <div class="seg" role="group" aria-label="language"><button id="b-es" class="flag" aria-pressed="true" title="Español"><span>ES</span></button><button id="b-en" class="flag" aria-pressed="false" title="English"><span>EN</span></button></div><button id="b-theme" class="thm" type="button"><svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.2 8.2 0 1 0 10.6 10.6Z"/></svg></button>
   <div class="legend" id="legend"></div>
 </header>
 <div class="shell"><nav class="rail" aria-label="views"><button id="b-tree" class="vb" aria-pressed="true"><i id="ic-tree"></i><span id="l-tree">Árbol</span></button><button id="b-line" class="vb" aria-pressed="false"><i id="ic-line"></i><span id="l-line">Línea de tiempo</span></button><button id="b-map" class="vb" aria-pressed="false"><i id="ic-map"></i><span id="l-map">Distribución</span></button><div class="cred" id="cred"></div></nav>
@@ -652,9 +655,18 @@ function show(v){document.getElementById('tree').classList.toggle('on',v==='arbo
 const route=()=>show(location.hash==='#linea'?'linea':location.hash==='#mapa'?'mapa':'arbol');
 document.getElementById('b-tree').onclick=()=>{location.hash='arbol'};document.getElementById('b-line').onclick=()=>{location.hash='linea'};document.getElementById('b-map').onclick=()=>{location.hash='mapa'};
 addEventListener('hashchange',route);
-function lang(l){L=l;document.documentElement.lang=l;document.getElementById('cred').innerHTML=tr('credS');document.getElementById('b-es').setAttribute('aria-pressed',l==='es');document.getElementById('b-en').setAttribute('aria-pressed',l==='en');
+function lang(l){L=l;document.documentElement.lang=l;if(document.getElementById('b-theme').title)setTheme(document.documentElement.dataset.theme||null);document.getElementById('cred').innerHTML=tr('credS');document.getElementById('b-es').setAttribute('aria-pressed',l==='es');document.getElementById('b-en').setAttribute('aria-pressed',l==='en');
  document.getElementById('t-title').textContent=tr('title');document.getElementById('t-sub').textContent=tr('sub');document.getElementById('l-tree').textContent=tr('tree');document.getElementById('l-line').textContent=tr('line');document.getElementById('l-map').textContent=tr('map');
  document.getElementById('hint').textContent=tr('hint');document.title=tr('title');legend();icons();drawTree();apply();drawLine();if(document.getElementById('mapv').classList.contains('on'))drawMap();if(cur)open(cur);try{localStorage.setItem('hom-lang',l)}catch(e){}}
+/* light / dark toggle: starts from the system setting, remembered per browser when storage is available */
+const MQ=matchMedia('(prefers-color-scheme: dark)');
+function setTheme(t,save){const r=document.documentElement;if(t)r.dataset.theme=t;else delete r.dataset.theme;
+ const dark=t?t==='dark':MQ.matches;r.classList.toggle('is-dark',dark);
+ const b=document.getElementById('b-theme'),lbl=dark?(L==='es'?'Cambiar a fondo claro':'Switch to light background'):(L==='es'?'Cambiar a fondo oscuro':'Switch to dark background');b.title=lbl;b.setAttribute('aria-label',lbl);
+ if(save){try{localStorage.setItem('hom-theme',t)}catch(e){}}}
+let TH=null;try{TH=localStorage.getItem('hom-theme')}catch(e){}
+setTheme(TH);MQ.addEventListener('change',()=>{if(!document.documentElement.dataset.theme)setTheme(null)});
+document.getElementById('b-theme').onclick=()=>{const dark=document.documentElement.classList.contains('is-dark');setTheme(dark?'light':'dark',true)};
 document.getElementById('b-es').onclick=()=>lang('es');document.getElementById('b-en').onclick=()=>lang('en');
 let l0='es';try{l0=localStorage.getItem('hom-lang')||'es'}catch(e){}
 lang(l0);route();
